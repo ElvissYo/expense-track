@@ -1,7 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { parsePendingActionReply } from "@/lib/ai/pending-action-replies";
 import type { AiActionType, ChatChannel } from "@/lib/ai/schemas";
+
+export { parsePendingActionReply };
 
 const pendingExpenseChangesSchema = z
   .object({
@@ -53,23 +56,6 @@ export type PendingAction = {
   status: "pending" | "confirmed" | "cancelled" | "expired" | "applied" | "failed";
   expires_at: string;
 };
-
-export function parsePendingActionReply(text: string) {
-  const normalized = text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-
-  if (/^(iya|ya|yes|y|betul|benar|confirm|konfirmasi|oke|ok|lanjut)$/.test(normalized)) {
-    return "confirm" as const;
-  }
-
-  if (/^(batal|batalkan|cancel|tidak|nggak|ga|gak|no|n)$/.test(normalized)) {
-    return "cancel" as const;
-  }
-
-  return null;
-}
 
 export async function createPendingAction({
   actionType,

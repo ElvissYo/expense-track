@@ -39,7 +39,7 @@ export function parseNaturalLanguageExpenses(
 
   for (const segment of segments) {
     const match = segment.match(
-      /^(.+?)\s+(rp\.?\s*)?([\d.,]+(?:k|rb|ribu|jt|juta)?)$/i,
+      /^(.+?)\s+(rp\.?\s*)?([\d.,]+\s*(?:k|rb|ribu|jt|juta)?)$/i,
     );
 
     if (!match) {

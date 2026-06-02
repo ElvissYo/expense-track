@@ -19,7 +19,7 @@ import {
   type ChatChannel,
   type ExpenseSearchFilters,
 } from "@/lib/ai/schemas";
-import { parseNaturalLanguageExpenses } from "@/lib/parsers/natural-language";
+import { classifyWithRuleBasedFallback } from "@/lib/ai/rule-based-fallback";
 
 const completionResponseSchema = z.object({
   choices: z
@@ -82,46 +82,6 @@ function clarificationDecision(question: string): AssistantDecision {
 
 export function parseAssistantModelContent(content: string) {
   return assistantDecisionSchema.parse(JSON.parse(content));
-}
-
-function ruleBasedFallback(
-  messageText: string,
-  resolvedDate: ResolvedDateRange,
-): AssistantDecision {
-  const parserText = messageText
-    .replace(/\b(?:hari ini|kemarin)\b/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const parsed = parseNaturalLanguageExpenses(parserText);
-
-  if (!parsed.success) {
-    return clarificationDecision(
-      "Saya belum memahami permintaannya. Contoh pencatatan: ayam 20k sama cabe 5k.",
-    );
-  }
-
-  const transactionDate =
-    resolvedDate.kind === "resolved" && resolvedDate.dateFrom === resolvedDate.dateTo
-      ? resolvedDate.dateFrom
-      : null;
-
-  return {
-    action_type: parsed.items.length > 1 ? "create_expense_many" : "create_expense",
-    budget: null,
-    clarification_question: null,
-    confidence: Math.min(...parsed.items.map((item) => item.parserConfidence)),
-    expense_items: parsed.items.map((item) => ({
-      amount: item.amount,
-      category_slug: item.categorySlug,
-      description: item.description,
-      merchant: item.description,
-      transaction_date: transactionDate,
-    })),
-    requires_confirmation: false,
-    response_message: null,
-    search_filters: null,
-    update_fields: null,
-  };
 }
 
 function normalizeDecisionDates(
@@ -208,16 +168,13 @@ async function classifyWithAi({
   resolvedDate: ResolvedDateRange;
 }) {
   const apiKey = process.env.AI_API_KEY ?? process.env.OPENAI_API_KEY;
+  const baseUrl = process.env.AI_BASE_URL?.replace(/\/+$/, "");
+  const model = process.env.AI_MODEL;
 
-  if (!apiKey) {
-    throw new Error("AI API key is not configured.");
+  if (!apiKey || !baseUrl || !model) {
+    throw new Error("AI provider environment variables are not configured.");
   }
 
-  const baseUrl = (process.env.AI_BASE_URL ?? "https://api.openai.com/v1").replace(
-    /\/+$/,
-    "",
-  );
-  const model = process.env.AI_MODEL ?? "gpt-4o-mini";
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -399,7 +356,7 @@ export async function processExpenseAssistantMessage(
     model = classified.model;
   } catch (error) {
     console.error("AI classification failed; using rule-based fallback", error);
-    decision = ruleBasedFallback(messageText, resolvedDate);
+    decision = classifyWithRuleBasedFallback(messageText, resolvedDate);
   }
 
   context.model = model;

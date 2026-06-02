@@ -37,6 +37,13 @@ describe("parseNaturalLanguageExpenses", () => {
     });
   });
 
+  it("accepts a space before an Indonesian amount suffix", () => {
+    expect(parseNaturalLanguageExpenses("gojek 18 ribu")).toMatchObject({
+      success: true,
+      items: [{ amount: 18_000, categorySlug: "transport" }],
+    });
+  });
+
   it("rejects partial parsing", () => {
     expect(
       parseNaturalLanguageExpenses("ayam 20k sama catatan tanpa nominal"),

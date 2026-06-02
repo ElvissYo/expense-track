@@ -11,8 +11,8 @@ Implemented features:
 - Responsive dashboard with monthly stats and a category chart
 - Telegram `/expense` command through a secret-protected `/api/telegram` webhook
 - Telegram user and chat allowlist validation
-- Telegram natural-language multi-expense parsing with category inference
-- Dashboard review queue for NLP imports
+- Telegram AI assistant with structured actions and deterministic fallback parsing
+- Dashboard review queue for AI and legacy NLP imports
 - Telegram receipt photo OCR with private Supabase Storage attachments
 - Gmail receipt auto-import with duplicate detection and import logs
 
@@ -78,8 +78,13 @@ dependency is required for Phase A.
 
 Phase A adds the channel-neutral AI core, structured Zod action schema, Indonesian
 date resolver, expense search, pending confirmation system, AI audit logs, and
-monthly budget service. The Telegram webhook intentionally keeps its existing
-parser flow until the Phase B adapter refactor.
+monthly budget service.
+
+Phase B routes Telegram text messages through the channel-neutral assistant core.
+The `/expense` command, Telegram receipt OCR, allowlist, and chat binding remain
+compatible. If the configured AI provider is unavailable, deterministic fallback
+parsing still handles simple expense, search, update proposal, delete proposal,
+analytics, and budget messages.
 
 ## Main Structure
 
@@ -156,10 +161,18 @@ Supported natural-language example:
 
 ```text
 ayam 20k sama cabe 5k
+kemarin gojek 18 ribu
+kemarin nasi padang harusnya 28000 bukan 25000
+hapus transaksi kopi kemarin
+transaksi tanggal 12 Mei apa aja?
+berapa total makan bulan ini?
+buat budget makan bulan ini 1,5 juta
+budget makan sisa berapa?
 ```
 
-Natural-language imports default to `needs_review`. Confirm or ignore each item in
-the dashboard before it contributes to analytics.
+Natural-language expense imports default to `needs_review`. Existing expense
+updates and deletes require a Telegram confirmation reply such as `iya`, `confirm`,
+or `batal`. AI decisions and executions are stored in `ai_action_logs`.
 
 The first accepted message binds the allowed Telegram user to its chat ID.
 
@@ -225,7 +238,7 @@ OCR.space key must remain server-only. Never prefix them with `NEXT_PUBLIC_`.
 - Sign in and test manual add, edit, and delete.
 - Send `/expense 25000 food nasi padang` and confirm a `confirmed` Telegram command expense.
 - Send `ayam 20k sama cabe 5k` and confirm two `needs_review` items.
-- Confirm and ignore NLP items from the dashboard.
+- Confirm and ignore AI review items from the dashboard.
 - Send a receipt photo under 1 MB and confirm a private Storage object plus a review item.
 - Run `scanGmailReceipts()` and verify Gmail import logs appear on the dashboard.
 - Send the same Gmail payload twice and confirm the second request is skipped.

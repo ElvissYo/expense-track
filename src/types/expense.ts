@@ -9,6 +9,8 @@ export type ExpenseSource =
   | "manual"
   | "telegram_command"
   | "telegram_nlp"
+  | "telegram_ai"
+  | "whatsapp_ai"
   | "telegram_receipt_ocr"
   | "gmail";
 

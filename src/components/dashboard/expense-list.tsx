@@ -25,6 +25,8 @@ const sourceLabels: Record<Expense["source"], string> = {
   manual: "Manual",
   telegram_command: "Telegram",
   telegram_nlp: "Telegram NLP",
+  telegram_ai: "Telegram AI",
+  whatsapp_ai: "WhatsApp AI",
   telegram_receipt_ocr: "Receipt OCR",
   gmail: "Gmail",
 };

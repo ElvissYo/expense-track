@@ -51,10 +51,35 @@ GMAIL_IMPORT_SECRET=
 APP_BASE_URL=http://localhost:3000
 SUPABASE_STORAGE_BUCKET=receipts
 OCR_SPACE_API_KEY=
+AI_API_KEY=
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-4o-mini
+CRON_SECRET=
+DEFAULT_SUMMARY_CHANNEL=telegram
+SUMMARY_TIMEZONE=Asia/Jakarta
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
 ```
 
 Only the Supabase URL and anon key are browser-visible. The service role key is only
 available through the server-only admin client.
+
+## Phase A AI Assistant Upgrade
+
+For an existing Supabase project, run this migration in the Supabase SQL Editor:
+
+```text
+supabase/migrations/20260602230000_phase_a_ai_assistant.sql
+```
+
+For a fresh project, running `supabase/schema.sql` is enough. No additional npm
+dependency is required for Phase A.
+
+Phase A adds the channel-neutral AI core, structured Zod action schema, Indonesian
+date resolver, expense search, pending confirmation system, AI audit logs, and
+monthly budget service. The Telegram webhook intentionally keeps its existing
+parser flow until the Phase B adapter refactor.
 
 ## Main Structure
 

@@ -106,10 +106,14 @@ export async function PATCH(request: Request) {
     const { id, ...changes } = input;
     const { data, error } = await supabase
       .from("expenses")
-      .update(changes)
+      .update({
+        ...changes,
+        merchant: changes.merchant ?? null,
+        description: changes.description ?? null,
+        review_notes: changes.review_notes ?? null,
+      })
       .eq("id", id)
       .eq("user_id", userId)
-      .eq("source", "manual")
       .select(expenseSelect)
       .maybeSingle();
 
@@ -119,7 +123,7 @@ export async function PATCH(request: Request) {
 
     if (!data) {
       return NextResponse.json(
-        { error: "Expense manual tidak ditemukan." },
+        { error: "Expense tidak ditemukan." },
         { status: 404 },
       );
     }
@@ -151,7 +155,6 @@ export async function DELETE(request: Request) {
       .delete()
       .eq("id", id)
       .eq("user_id", userId)
-      .eq("source", "manual")
       .select("id")
       .maybeSingle();
 
@@ -161,7 +164,7 @@ export async function DELETE(request: Request) {
 
     if (!data) {
       return NextResponse.json(
-        { error: "Expense manual tidak ditemukan." },
+        { error: "Expense tidak ditemukan." },
         { status: 404 },
       );
     }

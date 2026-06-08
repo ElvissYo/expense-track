@@ -1,0 +1,190 @@
+import type { ExpenseCategoryName } from "@/lib/nlp/types";
+
+export type CategoryKeyword = {
+  term: string;
+  weight: number;
+};
+
+export type CategoryLexiconRule = {
+  keywords: CategoryKeyword[];
+  name: ExpenseCategoryName;
+  slug: string;
+};
+
+const words = (items: Array<string | [string, number]>): CategoryKeyword[] =>
+  items.map((item) =>
+    Array.isArray(item) ? { term: item[0], weight: item[1] } : { term: item, weight: 1 },
+  );
+
+export const CATEGORY_LEXICON: CategoryLexiconRule[] = [
+  {
+    name: "Food & Beverage",
+    slug: "food-beverage",
+    keywords: words([
+      ["makan", 0.9],
+      "ayam",
+      "nasi",
+      "kopi",
+      "bakso",
+      "cabe",
+      ["es teh", 1.2],
+      "teh",
+      "minum",
+      "resto",
+      "warung",
+      "warteg",
+      "padang",
+      "geprek",
+      "mie",
+      "indomie",
+      "roti",
+      "susu",
+      "aqua",
+      "jajanan",
+      "jajan",
+      "snack",
+      ["nasi goreng", 1.25],
+      "martabak",
+      "seblak",
+      "sate",
+      "popcorn",
+      ["grabfood", 1.5],
+      ["gofood", 1.5],
+      ["shopeefood", 1.5],
+      "mcd",
+      "kfc",
+      "mixue",
+      "solaria",
+      "hokben",
+    ]),
+  },
+  {
+    name: "Transport",
+    slug: "transport",
+    keywords: words([
+      ["gojek", 1.4],
+      ["grab", 1.25],
+      "maxim",
+      "bensin",
+      "parkir",
+      "tol",
+      "kereta",
+      "bus",
+      "ojol",
+      "angkot",
+      "taxi",
+      "taksi",
+      "travel",
+      "mrt",
+      "krl",
+      "ongkir",
+    ]),
+  },
+  {
+    name: "Shopping",
+    slug: "shopping",
+    keywords: words([
+      "baju",
+      "skincare",
+      "sepatu",
+      ["shopee", 1.25],
+      "tokopedia",
+      "lazada",
+      "belanja",
+      "indomaret",
+      "alfamart",
+      "minimarket",
+      "barang",
+      "laptop",
+      "hp",
+      "second",
+    ]),
+  },
+  {
+    name: "Bills",
+    slug: "bills",
+    keywords: words([
+      "listrik",
+      "air",
+      "internet",
+      "wifi",
+      "pulsa",
+      ["paket data", 1.25],
+      "telkomsel",
+      "token",
+      "pln",
+      "tagihan",
+    ]),
+  },
+  {
+    name: "Subscription",
+    slug: "subscription",
+    keywords: words([
+      "netflix",
+      "spotify",
+      "youtube",
+      "icloud",
+      "disney",
+      "viu",
+      "canva",
+      "chatgpt",
+    ]),
+  },
+  {
+    name: "Health",
+    slug: "health",
+    keywords: words([
+      "obat",
+      "dokter",
+      "apotek",
+      "vitamin",
+      "klinik",
+      ["rumah sakit", 1.25],
+    ]),
+  },
+  {
+    name: "Education",
+    slug: "education",
+    keywords: words([
+      "buku",
+      "course",
+      "kelas",
+      "kuliah",
+      "udemy",
+      "coursera",
+      "kursus",
+      "les",
+    ]),
+  },
+  {
+    name: "Entertainment",
+    slug: "entertainment",
+    keywords: words([
+      "bioskop",
+      "game",
+      "steam",
+      "konser",
+      "tiket",
+      "karaoke",
+      "nonton",
+    ]),
+  },
+  {
+    name: "Transfer",
+    slug: "transfer",
+    keywords: words([
+      ["transfer", 1.4],
+      ["kirim uang", 1.4],
+      "topup",
+      ["top up", 1.2],
+      "dana",
+      "gopay",
+      "ovo",
+      "shopeepay",
+      "bca",
+      "mandiri",
+      "bri",
+      "bni",
+    ]),
+  },
+];

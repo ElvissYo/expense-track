@@ -35,13 +35,31 @@ export const createExpenseSchema = z.object({
   transaction_date: transactionDateSchema,
 });
 
-export const updateExpenseSchema = createExpenseSchema
-  .partial()
-  .extend({ id: z.string().uuid("Expense ID tidak valid.") })
-  .refine(
-    (value) => Object.keys(value).some((key) => key !== "id"),
-    "Tidak ada perubahan untuk disimpan.",
-  );
+export const editableExpenseStatusSchema = z.enum([
+  "confirmed",
+  "needs_review",
+  "ignored",
+]);
+
+export const updateExpenseSchema = z.object({
+  id: z.string().uuid("Expense ID tidak valid."),
+  amount: z.coerce
+    .number()
+    .positive("Nominal harus lebih besar dari nol.")
+    .max(999_999_999_999, "Nominal terlalu besar."),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Kode mata uang harus terdiri dari tiga huruf.")
+    .default("IDR"),
+  merchant: optionalText(120),
+  category_id: z.string().uuid("Kategori wajib dipilih."),
+  description: optionalText(500),
+  transaction_date: transactionDateSchema,
+  status: editableExpenseStatusSchema,
+  review_notes: optionalText(500),
+});
 
 export const deleteExpenseSchema = z.object({
   id: z.string().uuid("Expense ID tidak valid."),

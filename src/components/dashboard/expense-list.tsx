@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, Eye, Pencil, Trash2, X } from "lucide-react";
 import { formatCurrency, formatTransactionDate } from "@/lib/formatters";
 import type { Expense } from "@/types/expense";
 
@@ -11,14 +11,15 @@ type ExpenseListProps = {
   onDelete: (expense: Expense) => Promise<void>;
   onEdit: (expense: Expense) => void;
   onReview: (expense: Expense, action: "confirm" | "ignore") => Promise<void>;
+  onView: (expense: Expense) => void;
 };
 
 const statusLabels: Record<Expense["status"], string> = {
   confirmed: "Confirmed",
-  needs_review: "Perlu review",
-  ignored: "Diabaikan",
-  ocr_failed: "OCR gagal",
-  parser_failed: "Parser gagal",
+  needs_review: "Needs Review",
+  ignored: "Ignored",
+  ocr_failed: "OCR Failed",
+  parser_failed: "Parser Failed",
 };
 
 const sourceLabels: Record<Expense["source"], string> = {
@@ -40,6 +41,10 @@ function statusClassName(status: Expense["status"]) {
     return "bg-amber-50 text-amber-700";
   }
 
+  if (status === "ocr_failed" || status === "parser_failed") {
+    return "bg-red-50 text-red-700";
+  }
+
   return "bg-slate-100 text-slate-600";
 }
 
@@ -50,6 +55,7 @@ export function ExpenseList({
   onDelete,
   onEdit,
   onReview,
+  onView,
 }: ExpenseListProps) {
   if (expenses.length === 0) {
     return (
@@ -65,13 +71,8 @@ export function ExpenseList({
   return (
     <div className="divide-y divide-slate-100">
       {expenses.map((expense) => {
-        const canModify = expense.source === "manual";
         const canConfirm = expense.status === "needs_review";
-        const canIgnore = [
-          "needs_review",
-          "ocr_failed",
-          "parser_failed",
-        ].includes(expense.status);
+        const canIgnore = expense.status !== "ignored";
 
         return (
           <article
@@ -110,52 +111,59 @@ export function ExpenseList({
                   : formatCurrency(expense.amount, expense.currency)}
               </p>
 
-              {canIgnore ? (
-                <div className="flex items-center gap-1">
-                  {canConfirm ? (
-                    <button
-                      aria-label="Konfirmasi expense"
-                      className="rounded-lg p-2 text-emerald-600 transition hover:bg-emerald-50 disabled:opacity-50"
-                      disabled={reviewingId === expense.id}
-                      onClick={() => onReview(expense, "confirm")}
-                      type="button"
-                    >
-                      <Check size={17} />
-                    </button>
-                  ) : null}
+              <div className="flex flex-wrap items-center justify-end gap-1">
+                <button
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                  onClick={() => onView(expense)}
+                  type="button"
+                >
+                  <Eye size={15} />
+                  View
+                </button>
+
+                <button
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                  onClick={() => onEdit(expense)}
+                  type="button"
+                >
+                  <Pencil size={15} />
+                  Edit
+                </button>
+
+                {canConfirm ? (
                   <button
-                    aria-label="Abaikan expense"
-                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-600 transition hover:bg-emerald-50 disabled:opacity-50"
+                    disabled={reviewingId === expense.id}
+                    onClick={() => onReview(expense, "confirm")}
+                    type="button"
+                  >
+                    <Check size={15} />
+                    Confirm
+                  </button>
+                ) : null}
+
+                {canIgnore ? (
+                  <button
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
                     disabled={reviewingId === expense.id}
                     onClick={() => onReview(expense, "ignore")}
                     type="button"
                   >
-                    <X size={17} />
+                    <X size={15} />
+                    Ignore
                   </button>
-                </div>
-              ) : null}
+                ) : null}
 
-              {canModify ? (
-                <div className="flex items-center gap-1">
-                  <button
-                    aria-label="Edit expense"
-                    className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                    onClick={() => onEdit(expense)}
-                    type="button"
-                  >
-                    <Pencil size={16} />
-                  </button>
-                  <button
-                    aria-label="Hapus expense"
-                    className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                    disabled={deletingId === expense.id}
-                    onClick={() => onDelete(expense)}
-                    type="button"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ) : null}
+                <button
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                  disabled={deletingId === expense.id}
+                  onClick={() => onDelete(expense)}
+                  type="button"
+                >
+                  <Trash2 size={15} />
+                  Delete
+                </button>
+              </div>
             </div>
           </article>
         );

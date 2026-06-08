@@ -31,6 +31,12 @@ export type Expense = {
   source: ExpenseSource;
   status: ExpenseStatus;
   transaction_date: string;
+  raw_text: string | null;
+  external_id: string | null;
+  parser_confidence: number | null;
+  parsed_items: unknown[] | null;
+  review_notes: string | null;
   created_at: string;
+  updated_at: string;
   category: Category | null;
 };

@@ -8,9 +8,11 @@ describe("classifyTelegramText", () => {
     );
   });
 
-  it("routes natural language through the assistant", () => {
-    expect(classifyTelegramText("kemarin gojek 18 ribu")).toBe("assistant");
-    expect(classifyTelegramText("hapus transaksi kopi kemarin")).toBe("assistant");
+  it("routes natural language through local smart NLP", () => {
+    expect(classifyTelegramText("kemarin gojek 18 ribu")).toBe("smart_expense");
+    expect(classifyTelegramText("hapus transaksi kopi kemarin")).toBe(
+      "smart_expense",
+    );
   });
 
   it("routes empty text and Telegram help commands to help", () => {

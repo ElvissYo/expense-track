@@ -14,6 +14,8 @@ export async function createImportLog({
   externalId,
   message,
   rawPayload,
+  rawText,
+  parsedOutput,
   source,
   status,
   userId,
@@ -22,8 +24,10 @@ export async function createImportLog({
   expenseId?: string | null;
   externalId: string;
   message: string;
+  parsedOutput?: unknown;
   rawPayload: Record<string, unknown>;
-  source: "gmail" | "telegram_receipt_ocr";
+  rawText?: string | null;
+  source: "gmail" | "telegram_ai" | "telegram_nlp" | "telegram_receipt_ocr";
   status: ImportLogStatus;
   userId: string;
 }) {
@@ -34,7 +38,9 @@ export async function createImportLog({
     external_id: externalId,
     expense_id: expenseId ?? null,
     message,
+    parsed_output: parsedOutput ?? null,
     raw_payload: rawPayload,
+    raw_text: rawText ?? null,
   });
 
   if (error && error.code !== "23505") {

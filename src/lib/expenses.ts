@@ -10,7 +10,13 @@ export const expenseSelect = `
   source,
   status,
   transaction_date,
+  raw_text,
+  external_id,
+  parser_confidence,
+  parsed_items,
+  review_notes,
   created_at,
+  updated_at,
   category:categories (
     id,
     name,
@@ -60,7 +66,20 @@ export function normalizeExpense(value: unknown): Expense {
     source: record.source as Expense["source"],
     status: record.status as Expense["status"],
     transaction_date: String(record.transaction_date),
+    raw_text: typeof record.raw_text === "string" ? record.raw_text : null,
+    external_id:
+      typeof record.external_id === "string" ? record.external_id : null,
+    parser_confidence:
+      record.parser_confidence === null || record.parser_confidence === undefined
+        ? null
+        : Number(record.parser_confidence),
+    parsed_items: Array.isArray(record.parsed_items)
+      ? record.parsed_items
+      : null,
+    review_notes:
+      typeof record.review_notes === "string" ? record.review_notes : null,
     created_at: String(record.created_at),
+    updated_at: String(record.updated_at),
     category: normalizeCategory(record.category),
   };
 }

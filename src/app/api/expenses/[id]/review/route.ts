@@ -20,22 +20,21 @@ export async function PATCH(request: Request, context: ReviewRouteContext) {
   try {
     const id = expenseIdSchema.parse((await context.params).id);
     const input = reviewExpenseSchema.parse(await request.json());
-    const { data, error } = await supabase
+    let query = supabase
       .from("expenses")
       .update({
         status: input.action === "confirm" ? "confirmed" : "ignored",
         review_notes: input.review_notes ?? null,
       })
       .eq("id", id)
-      .eq("user_id", userId)
-      .in(
-        "status",
-        input.action === "confirm"
-          ? ["needs_review"]
-          : ["needs_review", "ocr_failed", "parser_failed"],
-      )
-      .select(expenseSelect)
-      .maybeSingle();
+      .eq("user_id", userId);
+
+    query =
+      input.action === "confirm"
+        ? query.eq("status", "needs_review")
+        : query.neq("status", "ignored");
+
+    const { data, error } = await query.select(expenseSelect).maybeSingle();
 
     if (error) {
       console.error("Expense review failed", error);

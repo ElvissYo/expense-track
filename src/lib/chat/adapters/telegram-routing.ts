@@ -9,5 +9,5 @@ export function classifyTelegramText(text?: string) {
     return "legacy_expense" as const;
   }
 
-  return "assistant" as const;
+  return "smart_expense" as const;
 }

@@ -13,6 +13,7 @@ import { isSameMonth, isToday, parseISO } from "date-fns";
 import { useMemo, useState } from "react";
 import { logout } from "@/app/dashboard/actions";
 import { ExpenseForm, type ExpensePayload } from "@/components/dashboard/expense-form";
+import { ExpenseDetailModal } from "@/components/dashboard/expense-detail-modal";
 import { ExpenseList } from "@/components/dashboard/expense-list";
 import { ImportActivity } from "@/components/dashboard/import-activity";
 import {
@@ -78,6 +79,7 @@ export function ExpenseDashboard({
 }: ExpenseDashboardProps) {
   const [expenses, setExpenses] = useState(initialExpenses);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [viewingExpense, setViewingExpense] = useState<Expense | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -143,8 +145,17 @@ export function ExpenseDashboard({
 
   function openEditForm(expense: Expense) {
     setEditingExpense(expense);
+    setViewingExpense(null);
     setFormError(null);
     setIsFormOpen(true);
+  }
+
+  function openView(expense: Expense) {
+    setViewingExpense(expense);
+  }
+
+  function closeView() {
+    setViewingExpense(null);
   }
 
   function closeForm() {
@@ -194,7 +205,7 @@ export function ExpenseDashboard({
   }
 
   async function deleteExpense(expense: Expense) {
-    if (!window.confirm("Hapus pengeluaran manual ini?")) {
+    if (!window.confirm("Hapus pengeluaran ini?")) {
       return;
     }
 
@@ -378,6 +389,7 @@ export function ExpenseDashboard({
             onDelete={deleteExpense}
             onEdit={openEditForm}
             onReview={reviewExpense}
+            onView={openView}
             reviewingId={reviewingId}
           />
         </section>
@@ -393,6 +405,14 @@ export function ExpenseDashboard({
           isSaving={isSaving}
           onClose={closeForm}
           onSubmit={saveExpense}
+        />
+      ) : null}
+
+      {viewingExpense ? (
+        <ExpenseDetailModal
+          expense={viewingExpense}
+          onClose={closeView}
+          onEdit={openEditForm}
         />
       ) : null}
     </main>

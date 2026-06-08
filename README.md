@@ -51,6 +51,7 @@ GMAIL_IMPORT_SECRET=
 APP_BASE_URL=http://localhost:3000
 SUPABASE_STORAGE_BUCKET=receipts
 OCR_SPACE_API_KEY=
+AI_PROVIDER=openai-compatible
 AI_API_KEY=
 AI_BASE_URL=https://api.openai.com/v1
 AI_MODEL=gpt-4o-mini
@@ -71,6 +72,7 @@ For an existing Supabase project, run this migration in the Supabase SQL Editor:
 
 ```text
 supabase/migrations/20260602230000_phase_a_ai_assistant.sql
+supabase/migrations/20260608090000_telegram_ai_parser.sql
 ```
 
 For a fresh project, running `supabase/schema.sql` is enough. No additional npm
@@ -81,10 +83,15 @@ date resolver, expense search, pending confirmation system, AI audit logs, and
 monthly budget service.
 
 Phase B routes Telegram text messages through the channel-neutral assistant core.
-The `/expense` command, Telegram receipt OCR, allowlist, and chat binding remain
-compatible. If the configured AI provider is unavailable, deterministic fallback
-parsing still handles simple expense, search, update proposal, delete proposal,
-analytics, and budget messages.
+For Telegram free-text expense capture, `/api/telegram` first calls the dedicated
+LLM parser in `src/lib/ai/parseExpenseWithAI.ts`, validates the JSON with Zod,
+saves `needs_review` expenses with source `telegram_ai`, and writes `raw_text`
+plus `parsed_output` to `import_logs`. If the AI provider is unavailable or
+returns invalid JSON, deterministic rule-based parsing is used only as fallback.
+
+`AI_PROVIDER` supports `openai`, `openai-compatible`, `openrouter`, `gemini`,
+and `local`. Keep `AI_BASE_URL` for OpenAI-compatible, OpenRouter, or local
+providers when their endpoint differs from the default.
 
 ## Main Structure
 

@@ -12,6 +12,19 @@ export type ExpensePayload = {
   category_id: string;
   description: string;
   transaction_date: string;
+  status: "confirmed" | "needs_review" | "ignored";
+  review_notes: string;
+};
+
+type ExpenseFormState = {
+  amount: string;
+  currency: string;
+  merchant: string;
+  category_id: string;
+  description: string;
+  transaction_date: string;
+  status: ExpensePayload["status"];
+  review_notes: string;
 };
 
 type ExpenseFormProps = {
@@ -23,15 +36,29 @@ type ExpenseFormProps = {
   onSubmit: (payload: ExpensePayload) => Promise<void>;
 };
 
-function createInitialState(expense: Expense | null) {
+function createInitialState(expense: Expense | null): ExpenseFormState {
   return {
-    amount: expense ? String(expense.amount) : "",
+    amount:
+      expense?.amount === null || expense?.amount === undefined
+        ? ""
+        : String(expense.amount),
     currency: expense?.currency ?? "IDR",
     merchant: expense?.merchant ?? "",
     category_id: expense?.category_id ?? "",
     description: expense?.description ?? "",
     transaction_date: expense?.transaction_date ?? format(new Date(), "yyyy-MM-dd"),
+    status:
+      expense?.status === "confirmed" ||
+      expense?.status === "ignored" ||
+      expense?.status === "needs_review"
+        ? expense.status
+        : "needs_review",
+    review_notes: expense?.review_notes ?? "",
   };
+}
+
+function isEditableStatus(value: string): value is ExpensePayload["status"] {
+  return value === "confirmed" || value === "needs_review" || value === "ignored";
 }
 
 export function ExpenseForm({
@@ -44,7 +71,10 @@ export function ExpenseForm({
 }: ExpenseFormProps) {
   const [form, setForm] = useState(() => createInitialState(expense));
 
-  function updateField(field: keyof typeof form, value: string) {
+  function updateField<Key extends keyof ExpenseFormState>(
+    field: Key,
+    value: ExpenseFormState[Key],
+  ) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
@@ -67,7 +97,7 @@ export function ExpenseForm({
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">
-              Manual expense
+              Expense review
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
               {expense ? "Edit pengeluaran" : "Tambah pengeluaran"}
@@ -147,6 +177,7 @@ export function ExpenseForm({
                 onChange={(event) =>
                   updateField("category_id", event.target.value)
                 }
+                required
                 value={form.category_id}
               >
                 <option value="">Pilih kategori</option>
@@ -160,7 +191,7 @@ export function ExpenseForm({
           </div>
 
           <label className="block text-sm font-semibold text-slate-700">
-            Catatan
+            Deskripsi
             <textarea
               className="mt-2 min-h-24 w-full resize-y rounded-xl border border-slate-200 px-3 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
               maxLength={500}
@@ -170,6 +201,41 @@ export function ExpenseForm({
               value={form.description}
             />
           </label>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="text-sm font-semibold text-slate-700">
+              Status
+              <select
+                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                name="status"
+                onChange={(event) => {
+                  if (isEditableStatus(event.target.value)) {
+                    updateField("status", event.target.value);
+                  }
+                }}
+                required
+                value={form.status}
+              >
+                <option value="confirmed">Confirmed</option>
+                <option value="needs_review">Needs Review</option>
+                <option value="ignored">Ignored</option>
+              </select>
+            </label>
+
+            <label className="text-sm font-semibold text-slate-700">
+              Review notes
+              <textarea
+                className="mt-2 min-h-24 w-full resize-y rounded-xl border border-slate-200 px-3 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                maxLength={500}
+                name="review_notes"
+                onChange={(event) =>
+                  updateField("review_notes", event.target.value)
+                }
+                placeholder="Opsional"
+                value={form.review_notes}
+              />
+            </label>
+          </div>
 
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button

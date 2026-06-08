@@ -1,11 +1,11 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { processExpenseAssistantMessage } from "@/lib/ai/expense-assistant";
 import { classifyTelegramText } from "@/lib/chat/adapters/telegram-routing";
 import { formatJakartaDate } from "@/lib/dates";
 import { parseTelegramExpenseCommand } from "@/lib/parsers/telegram-command";
 import { processTelegramReceipt } from "@/lib/telegram/process-receipt";
+import { processTelegramSmartExpenseText } from "@/lib/telegram/process-smart-expense-text";
 import type { TelegramUpdate } from "@/types/telegram";
 
 export const telegramUpdateSchema = z.object({
@@ -48,13 +48,11 @@ export type TelegramAdapterResult =
 
 export function telegramHelpMessage() {
   return [
-    "Expense Tracker AI",
+    "Expense Tracker",
     "",
-    "Kirim chat natural, misalnya:",
+    "Kirim chat pengeluaran natural, misalnya:",
     "- ayam 20k sama cabe 5k",
     "- kemarin gojek 18 ribu",
-    "- hapus transaksi kopi kemarin",
-    "- budget makan sisa berapa?",
     "",
     "Command lama tetap didukung:",
     "/expense 25000 food nasi padang",
@@ -247,19 +245,25 @@ export async function handleTelegramUpdate({
     };
   }
 
-  const result = await processExpenseAssistantMessage({
-    admin,
-    channel: "telegram",
-    chatId: String(message.chat.id),
-    externalMessageId: String(message.message_id),
-    messageText: text!,
-    now: new Date(message.date * 1_000),
-    userId: telegramUser.user_id,
-  });
+  if (textRoute === "smart_expense") {
+    return {
+      kind: "reply",
+      chatId: message.chat.id,
+      text: await processTelegramSmartExpenseText({
+        admin,
+        chatId: message.chat.id,
+        messageId: message.message_id,
+        rawText: text!,
+        referenceDate: new Date(message.date * 1_000),
+        transactionDate,
+        userId: telegramUser.user_id,
+      }),
+    };
+  }
 
   return {
     kind: "reply",
     chatId: message.chat.id,
-    text: result.message,
+    text: telegramHelpMessage(),
   };
 }

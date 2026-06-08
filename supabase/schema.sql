@@ -8,7 +8,9 @@ do $$ begin
     'manual',
     'telegram_command',
     'telegram_nlp',
+    'telegram_ai',
     'telegram_receipt_ocr',
+    'whatsapp_ai',
     'gmail'
   );
 exception
@@ -93,7 +95,9 @@ create table if not exists public.expenses (
   raw_text text,
   external_id text,
   parser_confidence numeric(4, 3),
-  parsed_items jsonb not null default '[]'::jsonb,
+  parsed_items jsonb default '[]'::jsonb,
+  ai_model text,
+  ai_provider text,
   attachment_url text,
   original_input_type public.expense_input_type not null default 'manual_form',
   review_notes text,
@@ -155,6 +159,8 @@ create table if not exists public.import_logs (
   external_id text,
   expense_id uuid references public.expenses(id) on delete set null,
   message text,
+  raw_text text,
+  parsed_output jsonb,
   raw_payload jsonb,
   created_at timestamptz not null default timezone('utc', now())
 );

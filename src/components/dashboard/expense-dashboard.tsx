@@ -12,6 +12,7 @@ import {
 import { isSameMonth, isToday, parseISO } from "date-fns";
 import { useMemo, useState } from "react";
 import { logout } from "@/app/dashboard/actions";
+import { BudgetOverview } from "@/components/dashboard/budget-overview";
 import { ExpenseForm, type ExpensePayload } from "@/components/dashboard/expense-form";
 import { ExpenseDetailModal } from "@/components/dashboard/expense-detail-modal";
 import { ExpenseList } from "@/components/dashboard/expense-list";
@@ -86,6 +87,9 @@ export function ExpenseDashboard({
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const now = useMemo(() => new Date(), []);
+  const [selectedMonth, setSelectedMonth] = useState(
+    () => new Date(now.getFullYear(), now.getMonth(), 1),
+  );
 
   const confirmedExpenses = useMemo(
     () => expenses.filter((expense) => expense.status === "confirmed"),
@@ -101,9 +105,9 @@ export function ExpenseDashboard({
     () =>
       confirmedExpenses.filter((expense) =>
         expense.amount !== null &&
-        isSameMonth(parseISO(expense.transaction_date), now),
+        isSameMonth(parseISO(expense.transaction_date), selectedMonth),
       ),
-    [confirmedExpenses, now],
+    [confirmedExpenses, selectedMonth],
   );
 
   const monthlyTotal = monthlyExpenses.reduce(
@@ -305,19 +309,33 @@ export function ExpenseDashboard({
             </p>
           </div>
 
-          <button
-            className="flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
-            onClick={openCreateForm}
-            type="button"
-          >
-            <Plus size={18} />
-            Tambah pengeluaran
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="text-xs font-bold text-slate-600">
+              Bulan aktif
+              <input
+                className="mt-1 block rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                onChange={(event) => {
+                  const [year, month] = event.target.value.split("-").map(Number);
+                  setSelectedMonth(new Date(year, month - 1, 1));
+                }}
+                type="month"
+                value={`${selectedMonth.getFullYear()}-${String(selectedMonth.getMonth() + 1).padStart(2, "0")}`}
+              />
+            </label>
+            <button
+              className="flex items-center justify-center gap-2 self-end rounded-xl bg-orange-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
+              onClick={openCreateForm}
+              type="button"
+            >
+              <Plus size={18} />
+              Tambah pengeluaran
+            </button>
+          </div>
         </div>
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            detail={formatMonth(now)}
+            detail={formatMonth(selectedMonth)}
             icon={<CircleDollarSign size={18} />}
             label="Total bulan ini"
             value={formatCurrency(monthlyTotal)}
@@ -348,11 +366,20 @@ export function ExpenseDashboard({
               Pengeluaran per kategori
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Enam kategori terbesar untuk {formatMonth(now)}
+              Enam kategori terbesar untuk {formatMonth(selectedMonth)}
             </p>
           </div>
           <SpendingChart data={chartData} />
         </section>
+
+        <BudgetOverview
+          categories={categories}
+          expenses={expenses}
+          onExpenseCreated={(expense) =>
+            setExpenses((current) => [expense, ...current])
+          }
+          selectedMonth={selectedMonth}
+        />
 
         {reviewCount > 0 ? (
           <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 sm:flex-row sm:items-center sm:justify-between">

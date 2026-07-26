@@ -9,7 +9,8 @@ import {
   ReceiptText,
   WalletCards,
 } from "lucide-react";
-import { isSameMonth, isToday, parseISO } from "date-fns";
+import { format, isSameMonth, isToday, parseISO, subMonths } from "date-fns";
+import { id } from "date-fns/locale";
 import { useMemo, useState } from "react";
 import { logout } from "@/app/dashboard/actions";
 import { BudgetOverview } from "@/components/dashboard/budget-overview";
@@ -122,24 +123,28 @@ export function ExpenseDashboard({
     0,
   );
 
-  const chartData = useMemo(() => {
-    const values = new Map<string, ChartItem>();
+  // Spending per month for the six months ending at the selected month. Months
+  // with no confirmed expenses stay at zero so the trend renders an empty bar.
+  const monthlyChartData = useMemo(
+    () =>
+      Array.from({ length: 6 }, (_, index) => {
+        const monthDate = subMonths(selectedMonth, 5 - index);
+        const amount = confirmedExpenses
+          .filter(
+            (expense) =>
+              expense.amount !== null &&
+              isSameMonth(parseISO(expense.transaction_date), monthDate),
+          )
+          .reduce((total, expense) => total + (expense.amount ?? 0), 0);
 
-    monthlyExpenses.forEach((expense) => {
-      const categoryName = expense.category?.name ?? "Other";
-      const current = values.get(categoryName);
-
-      values.set(categoryName, {
-        name: categoryName,
-        amount: (current?.amount ?? 0) + (expense.amount ?? 0),
-        color: expense.category?.color ?? "#94a3b8",
-      });
-    });
-
-    return Array.from(values.values())
-      .sort((a, b) => b.amount - a.amount)
-      .slice(0, 6);
-  }, [monthlyExpenses]);
+        return {
+          name: format(monthDate, "MMM yy", { locale: id }),
+          amount,
+          color: "#f97316",
+        } satisfies ChartItem;
+      }),
+    [confirmedExpenses, selectedMonth],
+  );
 
   function openCreateForm() {
     setEditingExpense(null);
@@ -363,13 +368,14 @@ export function ExpenseDashboard({
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-3">
             <p className="text-sm font-bold text-slate-950">
-              Pengeluaran per kategori
+              Pengeluaran tiap bulan
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Enam kategori terbesar untuk {formatMonth(selectedMonth)}
+              Total pengeluaran enam bulan terakhir hingga{" "}
+              {formatMonth(selectedMonth)}
             </p>
           </div>
-          <SpendingChart data={chartData} />
+          <SpendingChart data={monthlyChartData} />
         </section>
 
         <BudgetOverview

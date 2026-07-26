@@ -100,11 +100,11 @@ export function ExpenseForm({
               Expense review
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-              {expense ? "Edit pengeluaran" : "Tambah pengeluaran"}
+              {expense ? "Edit expense" : "Add expense"}
             </h2>
           </div>
           <button
-            aria-label="Tutup"
+            aria-label="Close"
             className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
             onClick={onClose}
             type="button"
@@ -122,7 +122,7 @@ export function ExpenseForm({
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="text-sm font-semibold text-slate-700">
-              Nominal
+              Amount
               <div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-100">
                 <span className="border-r border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-500">
                   Rp
@@ -142,7 +142,7 @@ export function ExpenseForm({
             </label>
 
             <label className="text-sm font-semibold text-slate-700">
-              Tanggal transaksi
+              Transaction date
               <input
                 className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
                 name="transaction_date"
@@ -164,13 +164,13 @@ export function ExpenseForm({
                 maxLength={120}
                 name="merchant"
                 onChange={(event) => updateField("merchant", event.target.value)}
-                placeholder="Contoh: Warung Padang"
+                placeholder="e.g. Padang Restaurant"
                 value={form.merchant}
               />
             </label>
 
             <label className="text-sm font-semibold text-slate-700">
-              Kategori
+              Category
               <select
                 className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
                 name="category_id"
@@ -180,7 +180,7 @@ export function ExpenseForm({
                 required
                 value={form.category_id}
               >
-                <option value="">Pilih kategori</option>
+                <option value="">Select category</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -191,13 +191,13 @@ export function ExpenseForm({
           </div>
 
           <label className="block text-sm font-semibold text-slate-700">
-            Deskripsi
+            Description
             <textarea
               className="mt-2 min-h-24 w-full resize-y rounded-xl border border-slate-200 px-3 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
               maxLength={500}
               name="description"
               onChange={(event) => updateField("description", event.target.value)}
-              placeholder="Opsional"
+              placeholder="Optional"
               value={form.description}
             />
           </label>
@@ -231,7 +231,7 @@ export function ExpenseForm({
                 onChange={(event) =>
                   updateField("review_notes", event.target.value)
                 }
-                placeholder="Opsional"
+                placeholder="Optional"
                 value={form.review_notes}
               />
             </label>
@@ -243,14 +243,14 @@ export function ExpenseForm({
               onClick={onClose}
               type="button"
             >
-              Batal
+              Cancel
             </button>
             <button
               className="rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isSaving}
               type="submit"
             >
-              {isSaving ? "Menyimpan..." : "Simpan pengeluaran"}
+              {isSaving ? "Saving..." : "Save expense"}
             </button>
           </div>
         </form>

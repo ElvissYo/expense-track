@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import { id } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 
 export function formatCurrency(amount: number, currency = "IDR") {
   return new Intl.NumberFormat("id-ID", {
@@ -10,9 +10,9 @@ export function formatCurrency(amount: number, currency = "IDR") {
 }
 
 export function formatTransactionDate(value: string) {
-  return format(parseISO(value), "d MMM yyyy", { locale: id });
+  return format(parseISO(value), "d MMM yyyy", { locale: enUS });
 }
 
 export function formatMonth(value: Date) {
-  return format(value, "MMMM yyyy", { locale: id });
+  return format(value, "MMMM yyyy", { locale: enUS });
 }

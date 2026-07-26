@@ -20,14 +20,14 @@ export async function login(formData: FormData) {
   });
 
   if (!result.success) {
-    redirectWithError("Isi email dan password dengan benar.");
+    redirectWithError("Enter a valid email and password.");
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(result.data);
 
   if (error) {
-    redirectWithError("Email atau password salah.");
+    redirectWithError("Incorrect email or password.");
   }
 
   redirect("/dashboard");

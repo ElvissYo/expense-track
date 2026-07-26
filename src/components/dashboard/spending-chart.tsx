@@ -25,7 +25,7 @@ export function SpendingChart({ data }: SpendingChartProps) {
   if (data.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">
-        Belum ada pengeluaran bulan ini.
+        No spending this month.
       </div>
     );
   }

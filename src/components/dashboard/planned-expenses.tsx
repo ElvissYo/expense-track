@@ -44,10 +44,10 @@ export function PlannedExpenses({
       <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center">
         <CalendarCheck className="mx-auto text-slate-400" size={28} />
         <p className="mt-3 font-bold text-slate-800">
-          Belum ada rencana pengeluaran.
+          No planned expenses yet.
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Tambahkan kebutuhan yang akan datang agar tidak terlewat.
+          Add upcoming needs so nothing gets missed.
         </p>
       </div>
     );
@@ -95,13 +95,13 @@ export function PlannedExpenses({
                       type="button"
                     >
                       <CircleDollarSign size={14} />
-                      Jadikan transaksi
+                      Convert to expense
                     </button>
                     <button
                       className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-60"
                       disabled={disabled}
                       onClick={() => onComplete(item)}
-                      title="Tandai selesai tanpa membuat transaksi"
+                      title="Mark done without creating a transaction"
                       type="button"
                     >
                       <Check size={15} />
@@ -110,7 +110,7 @@ export function PlannedExpenses({
                       className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-60"
                       disabled={disabled}
                       onClick={() => onCancel(item)}
-                      title="Batalkan"
+                      title="Cancel"
                       type="button"
                     >
                       <XCircle size={15} />
@@ -130,7 +130,7 @@ export function PlannedExpenses({
                   className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
                   disabled={disabled}
                   onClick={() => onDelete(item)}
-                  title="Hapus"
+                  title="Delete"
                   type="button"
                 >
                   <Trash2 size={15} />

@@ -15,8 +15,8 @@ export function BudgetAlertPreview({ insights }: { insights: string[] }) {
         </ul>
       ) : (
         <p className="mt-2 text-xs text-orange-800">
-          Budget aktif masih aman. Alert Telegram dikirim saat threshold
-          tercapai atau budget terlewati.
+          Active budgets are still on track. Telegram alerts are sent when the
+          threshold is reached or the budget is exceeded.
         </p>
       )}
     </div>

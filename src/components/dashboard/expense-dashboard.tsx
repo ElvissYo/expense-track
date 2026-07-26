@@ -3,6 +3,7 @@
 import {
   ArrowUpRight,
   CalendarDays,
+  ChevronDown,
   CircleDollarSign,
   LogOut,
   Plus,
@@ -42,7 +43,7 @@ async function parseResponse(response: Response) {
   const payload = (await response.json().catch(() => ({}))) as ExpenseResponse;
 
   if (!response.ok) {
-    throw new Error(payload.error ?? "Permintaan tidak dapat diproses.");
+    throw new Error(payload.error ?? "Request could not be processed.");
   }
 
   return payload;
@@ -87,6 +88,7 @@ export function ExpenseDashboard({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [showTransactions, setShowTransactions] = useState(false);
   const now = useMemo(() => new Date(), []);
   const [selectedMonth, setSelectedMonth] = useState(
     () => new Date(now.getFullYear(), now.getMonth(), 1),
@@ -192,7 +194,7 @@ export function ExpenseDashboard({
       const data = await parseResponse(response);
 
       if (!data.expense) {
-        throw new Error("Response expense tidak lengkap.");
+        throw new Error("Incomplete expense response.");
       }
 
       setExpenses((current) =>
@@ -206,7 +208,7 @@ export function ExpenseDashboard({
       setEditingExpense(null);
     } catch (error) {
       setFormError(
-        error instanceof Error ? error.message : "Expense gagal disimpan.",
+        error instanceof Error ? error.message : "Failed to save expense.",
       );
     } finally {
       setIsSaving(false);
@@ -214,7 +216,7 @@ export function ExpenseDashboard({
   }
 
   async function deleteExpense(expense: Expense) {
-    if (!window.confirm("Hapus pengeluaran ini?")) {
+    if (!window.confirm("Delete this expense?")) {
       return;
     }
 
@@ -233,7 +235,7 @@ export function ExpenseDashboard({
       );
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "Expense gagal dihapus.",
+        error instanceof Error ? error.message : "Failed to delete expense.",
       );
     } finally {
       setDeletingId(null);
@@ -255,7 +257,7 @@ export function ExpenseDashboard({
       const data = await parseResponse(response);
 
       if (!data.expense) {
-        throw new Error("Response expense tidak lengkap.");
+        throw new Error("Incomplete expense response.");
       }
 
       setExpenses((current) =>
@@ -265,7 +267,7 @@ export function ExpenseDashboard({
       );
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "Review gagal disimpan.",
+        error instanceof Error ? error.message : "Failed to save review.",
       );
     } finally {
       setReviewingId(null);
@@ -307,16 +309,16 @@ export function ExpenseDashboard({
               Personal finance
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-              Ringkasan pengeluaran
+              Expense summary
             </h1>
             <p className="mt-2 text-sm text-slate-500">
-              Pantau transaksi dan catat kebutuhan harian.
+              Track transactions and log daily spending.
             </p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <label className="text-xs font-bold text-slate-600">
-              Bulan aktif
+              Active month
               <input
                 className="mt-1 block rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
                 onChange={(event) => {
@@ -333,7 +335,7 @@ export function ExpenseDashboard({
               type="button"
             >
               <Plus size={18} />
-              Tambah pengeluaran
+              Add expense
             </button>
           </div>
         </div>
@@ -342,25 +344,25 @@ export function ExpenseDashboard({
           <StatCard
             detail={formatMonth(selectedMonth)}
             icon={<CircleDollarSign size={18} />}
-            label="Total bulan ini"
+            label="Total this month"
             value={formatCurrency(monthlyTotal)}
           />
           <StatCard
-            detail="Pengeluaran pada hari ini"
+            detail="Spending today"
             icon={<CalendarDays size={18} />}
-            label="Hari ini"
+            label="Today"
             value={formatCurrency(todayTotal)}
           />
           <StatCard
-            detail="Transaksi tercatat bulan ini"
+            detail="Transactions recorded this month"
             icon={<ReceiptText size={18} />}
-            label="Jumlah transaksi"
+            label="Transactions"
             value={String(monthlyExpenses.length)}
           />
           <StatCard
-            detail="Nilai transaksi tertinggi bulan ini"
+            detail="Largest transaction this month"
             icon={<ArrowUpRight size={18} />}
-            label="Pengeluaran terbesar"
+            label="Largest expense"
             value={formatCurrency(largestExpense)}
           />
         </section>
@@ -368,10 +370,10 @@ export function ExpenseDashboard({
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-3">
             <p className="text-sm font-bold text-slate-950">
-              Pengeluaran tiap bulan
+              Monthly spending
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Total pengeluaran enam bulan terakhir hingga{" "}
+              Total spending for the last six months up to{" "}
               {formatMonth(selectedMonth)}
             </p>
           </div>
@@ -390,9 +392,11 @@ export function ExpenseDashboard({
         {reviewCount > 0 ? (
           <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-bold">Ada {reviewCount} transaksi perlu review.</p>
+              <p className="font-bold">
+                {reviewCount} transactions need review.
+              </p>
               <p className="mt-1 text-xs text-amber-700">
-                Konfirmasi atau abaikan hasil parser sebelum masuk analytics.
+                Confirm or ignore parser results before they enter analytics.
               </p>
             </div>
             <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-amber-700 shadow-sm">
@@ -402,29 +406,44 @@ export function ExpenseDashboard({
         ) : null}
 
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="mb-5 flex items-center justify-between gap-4">
+          <button
+            aria-expanded={showTransactions}
+            className="flex w-full items-center justify-between gap-4 text-left"
+            onClick={() => setShowTransactions((open) => !open)}
+            type="button"
+          >
             <div>
               <h2 className="text-lg font-bold tracking-tight">
-                Transaksi terbaru
+                Recent transactions
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Menampilkan hingga 200 transaksi terakhir.
+                Showing up to the latest 200 transactions.
               </p>
             </div>
-            <p className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-              {expenses.length} transaksi
-            </p>
-          </div>
+            <div className="flex items-center gap-3">
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                {expenses.length} transactions
+              </span>
+              <ChevronDown
+                className={`text-slate-400 transition-transform ${showTransactions ? "rotate-180" : ""}`}
+                size={20}
+              />
+            </div>
+          </button>
 
-          <ExpenseList
-            deletingId={deletingId}
-            expenses={expenses}
-            onDelete={deleteExpense}
-            onEdit={openEditForm}
-            onReview={reviewExpense}
-            onView={openView}
-            reviewingId={reviewingId}
-          />
+          {showTransactions ? (
+            <div className="mt-5">
+              <ExpenseList
+                deletingId={deletingId}
+                expenses={expenses}
+                onDelete={deleteExpense}
+                onEdit={openEditForm}
+                onReview={reviewExpense}
+                onView={openView}
+                reviewingId={reviewingId}
+              />
+            </div>
+          ) : null}
         </section>
 
         <ImportActivity logs={initialImportLogs} />

@@ -50,7 +50,7 @@ async function readPayload(response: Response) {
   const payload = (await response.json().catch(() => ({}))) as ApiPayload;
 
   if (!response.ok) {
-    throw new Error(payload.error ?? "Request gagal diproses.");
+    throw new Error(payload.error ?? "Request could not be processed.");
   }
 
   return payload;
@@ -106,7 +106,7 @@ export function BudgetOverview({
         setLoadError(
           error instanceof Error
             ? error.message
-            : "Budget planner gagal dimuat.",
+            : "Failed to load budget planner.",
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -158,7 +158,7 @@ export function BudgetOverview({
       const data = await readPayload(response);
 
       if (!data.budget) {
-        throw new Error("Response budget tidak lengkap.");
+        throw new Error("Incomplete budget response.");
       }
 
       setBudgets((current) =>
@@ -172,7 +172,7 @@ export function BudgetOverview({
       setEditingBudget(null);
     } catch (error) {
       setFormError(
-        error instanceof Error ? error.message : "Budget gagal disimpan.",
+        error instanceof Error ? error.message : "Failed to save budget.",
       );
     } finally {
       setIsSaving(false);
@@ -211,7 +211,7 @@ export function BudgetOverview({
   }
 
   async function deleteBudget(budget: BudgetPlan) {
-    if (!window.confirm(`Hapus budget "${budget.name}"?`)) {
+    if (!window.confirm(`Delete budget "${budget.name}"?`)) {
       return;
     }
 
@@ -224,7 +224,7 @@ export function BudgetOverview({
       );
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "Budget gagal dihapus.",
+        error instanceof Error ? error.message : "Failed to delete budget.",
       );
     }
   }
@@ -247,7 +247,7 @@ export function BudgetOverview({
       const data = await readPayload(response);
 
       if (!data.planned_expense) {
-        throw new Error("Response rencana tidak lengkap.");
+        throw new Error("Incomplete plan response.");
       }
 
       setPlannedExpenses((current) => {
@@ -270,7 +270,7 @@ export function BudgetOverview({
       setEditingPlan(null);
     } catch (error) {
       setFormError(
-        error instanceof Error ? error.message : "Rencana gagal disimpan.",
+        error instanceof Error ? error.message : "Failed to save plan.",
       );
     } finally {
       setIsSaving(false);
@@ -309,7 +309,7 @@ export function BudgetOverview({
       }
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "Status gagal diperbarui.",
+        error instanceof Error ? error.message : "Failed to update status.",
       );
     } finally {
       setProcessingId(null);
@@ -327,7 +327,7 @@ export function BudgetOverview({
       );
 
       if (!data.planned_expense || !data.expense) {
-        throw new Error("Response konversi tidak lengkap.");
+        throw new Error("Incomplete conversion response.");
       }
 
       setPlannedExpenses((current) =>
@@ -340,7 +340,7 @@ export function BudgetOverview({
       onExpenseCreated(data.expense);
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "Rencana gagal dikonversi.",
+        error instanceof Error ? error.message : "Failed to convert plan.",
       );
     } finally {
       setProcessingId(null);
@@ -348,7 +348,7 @@ export function BudgetOverview({
   }
 
   async function deletePlan(plan: PlannedExpense) {
-    if (!window.confirm(`Hapus rencana "${plan.title}"?`)) {
+    if (!window.confirm(`Delete plan "${plan.title}"?`)) {
       return;
     }
 
@@ -365,7 +365,7 @@ export function BudgetOverview({
       );
     } catch (error) {
       window.alert(
-        error instanceof Error ? error.message : "Rencana gagal dihapus.",
+        error instanceof Error ? error.message : "Failed to delete plan.",
       );
     } finally {
       setProcessingId(null);
@@ -383,7 +383,7 @@ export function BudgetOverview({
             Budget Overview
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Confirmed dan needs review dihitung; ignored tidak dihitung.
+            Confirmed and needs review are counted; ignored is not.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -415,7 +415,7 @@ export function BudgetOverview({
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
           <LoaderCircle className="animate-spin" size={18} />
-          Memuat budget planner...
+          Loading budget planner...
         </div>
       ) : (
         <>
@@ -451,7 +451,7 @@ export function BudgetOverview({
                   size={28}
                 />
                 <p className="mt-3 font-bold text-slate-800">
-                  Belum ada budget untuk bulan ini.
+                  No budget for this month yet.
                 </p>
                 <button
                   className="mt-3 text-sm font-bold text-orange-700 hover:text-orange-800"

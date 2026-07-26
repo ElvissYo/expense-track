@@ -20,13 +20,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               Expense Tracker
             </p>
             <h1 className="text-2xl font-bold tracking-tight">
-              Masuk ke dashboard
+              Sign in to dashboard
             </h1>
           </div>
         </div>
 
         <p className="mb-6 text-sm leading-6 text-slate-500">
-          Catat dan tinjau pengeluaran pribadi dari satu tempat.
+          Track and review your personal expenses in one place.
         </p>
 
         {error ? (
@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               autoComplete="email"
               className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
               name="email"
-              placeholder="nama@email.com"
+              placeholder="name@email.com"
               required
               type="email"
             />
@@ -63,7 +63,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             className="w-full rounded-xl bg-orange-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-200"
             type="submit"
           >
-            Masuk
+            Sign in
           </button>
         </form>
       </section>

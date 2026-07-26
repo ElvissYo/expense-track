@@ -69,7 +69,7 @@ function ProgressCard({
         </div>
         <div className="flex items-center gap-1">
           <button
-            aria-label={budget.is_active ? "Nonaktifkan" : "Aktifkan"}
+            aria-label={budget.is_active ? "Deactivate" : "Activate"}
             className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
             onClick={() => onToggle(budget)}
             type="button"
@@ -85,7 +85,7 @@ function ProgressCard({
             <Pencil size={15} />
           </button>
           <button
-            aria-label="Hapus budget"
+            aria-label="Delete budget"
             className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
             onClick={() => onDelete(budget)}
             type="button"

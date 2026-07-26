@@ -76,11 +76,11 @@ export function BudgetPlanForm({
               Monthly budget
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight">
-              {budget ? "Edit budget" : "Buat budget"}
+              {budget ? "Edit budget" : "Create budget"}
             </h2>
           </div>
           <button
-            aria-label="Tutup"
+            aria-label="Close"
             className="rounded-full p-2 text-slate-500 hover:bg-slate-100"
             onClick={onClose}
             type="button"
@@ -97,12 +97,12 @@ export function BudgetPlanForm({
 
         <form className="space-y-5" onSubmit={handleSubmit}>
           <label className="block text-sm font-semibold text-slate-700">
-            Nama budget
+            Budget name
             <input
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
               maxLength={120}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Contoh: Budget makan"
+              placeholder="e.g. Food budget"
               required
               value={name}
             />
@@ -110,7 +110,7 @@ export function BudgetPlanForm({
 
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="text-sm font-semibold text-slate-700">
-              Nominal
+              Amount
               <div className="mt-2 flex overflow-hidden rounded-xl border border-slate-200 focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-100">
                 <span className="border-r border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-500">
                   Rp
@@ -127,13 +127,13 @@ export function BudgetPlanForm({
             </label>
 
             <label className="text-sm font-semibold text-slate-700">
-              Kategori
+              Category
               <select
                 className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
                 onChange={(event) => setCategoryId(event.target.value)}
                 value={categoryId}
               >
-                <option value="">Global bulanan</option>
+                <option value="">Monthly global</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -144,7 +144,7 @@ export function BudgetPlanForm({
           </div>
 
           <label className="block text-sm font-semibold text-slate-700">
-            Threshold peringatan (%)
+            Alert threshold (%)
             <input
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
               max="100"
@@ -162,7 +162,7 @@ export function BudgetPlanForm({
               onChange={(event) => setIsActive(event.target.checked)}
               type="checkbox"
             />
-            Aktifkan budget dan alert
+            Enable budget and alerts
           </label>
 
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
@@ -171,14 +171,14 @@ export function BudgetPlanForm({
               onClick={onClose}
               type="button"
             >
-              Batal
+              Cancel
             </button>
             <button
               className="rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-60"
               disabled={isSaving}
               type="submit"
             >
-              {isSaving ? "Menyimpan..." : "Simpan budget"}
+              {isSaving ? "Saving..." : "Save budget"}
             </button>
           </div>
         </form>

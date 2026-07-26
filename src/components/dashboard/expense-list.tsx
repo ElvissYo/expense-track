@@ -60,9 +60,9 @@ export function ExpenseList({
   if (expenses.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-14 text-center">
-        <p className="font-semibold text-slate-700">Belum ada pengeluaran.</p>
+        <p className="font-semibold text-slate-700">No expenses yet.</p>
         <p className="mt-1 text-sm text-slate-500">
-          Gunakan tombol tambah untuk mencatat transaksi pertama.
+          Use the add button to record your first transaction.
         </p>
       </div>
     );
@@ -87,7 +87,7 @@ export function ExpenseList({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="truncate font-bold text-slate-900">
-                  {expense.merchant || expense.description || "Pengeluaran"}
+                  {expense.merchant || expense.description || "Expense"}
                 </h3>
                 <span
                   className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${statusClassName(expense.status)}`}
@@ -98,7 +98,7 @@ export function ExpenseList({
               <p className="mt-1 text-xs text-slate-500">
                 {formatTransactionDate(expense.transaction_date)}
                 {" · "}
-                {expense.category?.name ?? "Tanpa kategori"}
+                {expense.category?.name ?? "Uncategorized"}
                 {" · "}
                 {sourceLabels[expense.source]}
               </p>
@@ -107,7 +107,7 @@ export function ExpenseList({
             <div className="flex items-center justify-between gap-4 sm:justify-end">
               <p className="font-bold tabular-nums text-slate-950">
                 {expense.amount === null
-                  ? "Nominal belum terbaca"
+                  ? "Amount not detected"
                   : formatCurrency(expense.amount, expense.currency)}
               </p>
 

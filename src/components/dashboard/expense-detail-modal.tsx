@@ -70,11 +70,11 @@ export function ExpenseDetailModal({
               Expense detail
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
-              {expense.merchant || expense.description || "Pengeluaran"}
+              {expense.merchant || expense.description || "Expense"}
             </h2>
           </div>
           <button
-            aria-label="Tutup"
+            aria-label="Close"
             className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
             onClick={onClose}
             type="button"
@@ -88,7 +88,7 @@ export function ExpenseDetailModal({
             label="Amount"
             value={
               expense.amount === null
-                ? "Nominal belum terbaca"
+                ? "Amount not detected"
                 : formatCurrency(expense.amount, expense.currency)
             }
           />
@@ -152,7 +152,7 @@ export function ExpenseDetailModal({
             onClick={onClose}
             type="button"
           >
-            Tutup
+            Close
           </button>
           <button
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700"

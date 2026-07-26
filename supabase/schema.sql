@@ -46,12 +46,17 @@ do $$ begin
     'received',
     'imported',
     'skipped_duplicate',
+    'skipped_not_receipt',
     'needs_review',
     'failed'
   );
 exception
   when duplicate_object then null;
 end $$;
+
+-- Idempotent migration for databases created before 'skipped_not_receipt'
+-- existed. Safe to re-run: adds the value only when it is missing.
+alter type public.import_status add value if not exists 'skipped_not_receipt';
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,

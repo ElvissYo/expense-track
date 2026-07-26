@@ -219,8 +219,9 @@ DASHBOARD_USER_EMAIL=dashboard-user@example.com
 The scanner searches receipt-like Gmail threads from the last 30 days, sends plaintext
 email content truncated to 50 KB to `/api/gmail-import`, and labels successfully handled
 threads with `expense-tracker-imported`. The endpoint validates `x-import-secret`,
-defaults parsed Gmail expenses to `needs_review`, skips exact retries, and conservatively
-skips potential duplicates only when merchant, amount, and transaction date match.
+auto-confirms successfully parsed Gmail payments, keeps parser failures visible for
+review, skips exact retries, and conservatively skips potential duplicates only when
+merchant, amount, and transaction date match.
 
 Gmail text is sensitive. It is stored only in the expense `raw_text` field for review.
 Import logs store metadata without duplicating the email body.

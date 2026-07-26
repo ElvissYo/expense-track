@@ -5,6 +5,7 @@ export type ImportLogStatus =
   | "received"
   | "imported"
   | "skipped_duplicate"
+  | "skipped_not_receipt"
   | "needs_review"
   | "failed";
 

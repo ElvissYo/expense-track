@@ -117,6 +117,28 @@ export async function POST(request: Request) {
   const parsedReceipt = parseReceiptText(rawText);
   const fallbackDate = formatJakartaDate(new Date(input.received_at));
 
+  // Guard against non-receipt mail (newsletters, promos, notifications) that slip
+  // past the Gmail query. Without any currency marker there is nothing to book,
+  // so skip the insert entirely instead of piling parser_failed rows into review.
+  const hasCurrencySignal = /\b(?:rp|idr|rupiah)\b/i.test(rawText);
+
+  if (!parsedReceipt.success && !hasCurrencySignal) {
+    await createImportLog({
+      admin,
+      externalId,
+      message: `Skipped non-receipt email: ${parsedReceipt.error}`,
+      rawPayload: metadata(input),
+      source: "gmail",
+      status: "skipped_not_receipt",
+      userId: profile.id,
+    });
+
+    return NextResponse.json({
+      imported: false,
+      reason: "not_a_receipt",
+    });
+  }
+
   if (!parsedReceipt.success) {
     const otherCategory = await findSeededCategory(admin, "other");
     const { data: expense, error } = await admin
@@ -195,6 +217,10 @@ export async function POST(request: Request) {
     admin,
     parsedReceipt.data.categorySlug,
   );
+  // Only auto-confirm high-confidence parses. Lower-confidence ones (e.g. a lone
+  // currency amount with no explicit total label) are still booked but held for
+  // manual review so a wrong amount never lands silently in the ledger.
+  const autoConfirm = parsedReceipt.data.parserConfidence >= 0.7;
   const { data: expense, error } = await admin
     .from("expenses")
     .insert({
@@ -205,7 +231,7 @@ export async function POST(request: Request) {
       category_id: category.id,
       description: input.subject || `Gmail receipt: ${parsedReceipt.data.merchant}`,
       source: "gmail",
-      status: "needs_review",
+      status: autoConfirm ? "confirmed" : "needs_review",
       transaction_date: transactionDate,
       raw_text: rawText,
       external_id: externalId,
@@ -225,16 +251,18 @@ export async function POST(request: Request) {
     admin,
     expenseId: expense.id,
     externalId,
-    message: "Gmail receipt imported for review.",
+    message: autoConfirm
+      ? "Gmail receipt imported and auto-confirmed."
+      : "Gmail receipt imported with low confidence; awaiting review.",
     rawPayload: metadata(input),
     source: "gmail",
-    status: "needs_review",
+    status: autoConfirm ? "imported" : "needs_review",
     userId: profile.id,
   });
 
   return NextResponse.json({
     expense_id: expense.id,
     imported: true,
-    status: "needs_review",
+    status: autoConfirm ? "confirmed" : "needs_review",
   });
 }

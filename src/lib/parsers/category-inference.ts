@@ -39,7 +39,16 @@ const categoryRules: Array<{ slug: string; keywords: string[] }> = [
   },
   {
     slug: "bills",
-    keywords: ["listrik", "air", "internet", "pulsa", "paket data"],
+    keywords: [
+      "listrik",
+      "air",
+      "internet",
+      "pulsa",
+      "paket data",
+      "pln",
+      "tagihan",
+      "wifi",
+    ],
   },
   {
     slug: "subscription",
